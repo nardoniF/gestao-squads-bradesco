@@ -11,9 +11,44 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
     <div style="padding: 20px; font-family: 'Segoe UI', sans-serif; background: #f4f7f6; min-height: 100vh;">
       
       <header style="background: #cc0000; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-        <h2 (click)="abaAtual = 'home'" style="margin: 0; cursor: pointer; font-weight: 800;">Bradesco - Gestão Squads</h2>
-        <button (click)="perfil = null" *ngIf="perfil" style="background: white; color: #cc0000; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">Sair</button>
+        <div style="display: flex; align-items: center; gap: 20px;">
+          <h2 (click)="abaAtual = 'home'" style="margin: 0; cursor: pointer; font-weight: 800;">Bradesco - Gestão Squads</h2>
+          <span *ngIf="perfil" (click)="abaAtual = 'config'" style="cursor: pointer; opacity: 0.8; font-size: 14px;">⚙️ Configuração de E-mails</span>
+        </div>
+        <button (click)="perfil = null; abaAtual = 'home'" *ngIf="perfil" style="background: white; color: #cc0000; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">Sair</button>
       </header>
+
+      <div *ngIf="abaAtual === 'config'" style="max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <h3>⚙️ Central de Notificações</h3>
+        <p style="color: #666; margin-bottom: 25px;">Configure os e-mails de destino para os alertas.</p>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+          <div style="background: #fff5f5; padding: 20px; border-radius: 8px; border: 1px solid #ffcccc;">
+            <h4 style="color: #cc0000; margin-top: 0;">📩 Alerta para o RH</h4>
+            <label style="display: block; font-size: 12px; font-weight: bold;">DESTINATÁRIO (RH):</label>
+            <input type="text" [(ngModel)]="config.emailRh" style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;">
+            <label style="display: block; font-size: 12px; font-weight: bold;">ASSUNTO:</label>
+            <input type="text" [(ngModel)]="config.assuntoRh" style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;">
+            <label style="display: block; font-size: 12px; font-weight: bold;">CORPO:</label>
+            <textarea [(ngModel)]="config.corpoRh" style="width: 100%; height: 100px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;"></textarea>
+          </div>
+
+          <div style="background: #f0f7ff; padding: 20px; border-radius: 8px; border: 1px solid #cce5ff;">
+            <h4 style="color: #004085; margin-top: 0;">📩 Alerta para o Coordenador</h4>
+            <label style="display: block; font-size: 12px; font-weight: bold;">SEU E-MAIL (FÁBIO):</label>
+            <input type="text" [(ngModel)]="config.emailCoordenador" style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;">
+            <label style="display: block; font-size: 12px; font-weight: bold;">ASSUNTO:</label>
+            <input type="text" [(ngModel)]="config.assuntoCoordenador" style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;">
+            <label style="display: block; font-size: 12px; font-weight: bold;">CORPO:</label>
+            <textarea [(ngModel)]="config.corpoCoordenador" style="width: 100%; height: 100px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;"></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top: 30px; text-align: right;">
+          <button (click)="abaAtual = 'home'" style="background: #333; color: white; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 10px;">Cancelar</button>
+          <button (click)="salvarConfiguracoes()" style="background: #cc0000; color: white; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-weight: bold;">Salvar Configurações</button>
+        </div>
+      </div>
 
       <div *ngIf="abaAtual === 'home'">
         <div *ngIf="!perfil" style="max-width: 400px; margin: 100px auto; text-align: center; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
@@ -37,6 +72,16 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
               </div>
               <button (click)="adicionarRecurso()" style="background: #333; color: white; padding: 11px 20px; border: none; border-radius: 6px; cursor: pointer; height: 42px;">+ Adicionar</button>
             </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;">
+              <div *ngFor="let d of demandas" style="background: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 8px; width: 230px; position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <button (click)="removerDemanda(d.id)" style="position: absolute; top: 5px; right: 5px; color: #cc0000; border: none; background: none; cursor: pointer; font-weight: bold;">✕</button>
+                <strong style="color: #cc0000; display: block; margin-bottom: 5px;">{{ d.squad }}</strong>
+                <small *ngIf="d.notificado" style="color: #28a745; font-weight: bold;">✉️ Enviado ao RH</small>
+                <small *ngIf="!d.notificado" style="color: #007bff; font-weight: bold;">🆕 Pendente Envio</small>
+              </div>
+            </div>
+
             <button (click)="notificarRH()" style="width: 100%; background: #cc0000; color: white; padding: 15px; margin-top: 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">ENVIAR PARA RH ✉️</button>
           </section>
 
@@ -62,6 +107,13 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
         </div>
 
         <div *ngIf="perfil === 'RH'" style="max-width: 1100px; margin: 0 auto;">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px;">
+            <div *ngFor="let d of obterDemandasEmAberto()" style="background: #fff; border-left: 5px solid #cc0000; padding: 12px; border-radius: 6px; width: 200px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+              <span style="font-size: 12px; color: #999; font-weight: bold;">VAGA ABERTA</span>
+              <strong style="display: block; color: #333; font-size: 14px;">{{ d.squad }}</strong>
+            </div>
+          </div>
+
           <section style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px;">
             <h3>👤 Novo Dossiê de Candidato</h3>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
@@ -108,9 +160,6 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
                   {{ c.justificativaCoordenador || 'Aguardando avaliação...' }}
                 </td>
               </tr>
-              <tr *ngIf="candidatos.length === 0">
-                <td colspan="4" style="padding: 30px; text-align: center; color: #999;">Nenhum candidato enviado ainda.</td>
-              </tr>
             </table>
           </div>
         </div>
@@ -122,24 +171,46 @@ export class AppComponent implements OnInit {
   perfil: string | null = null; loginInput: string | null = null; abaAtual: 'home' | 'config' = 'home';
   demandas: any[] = []; candidatos: any[] = [];
   nomeSquadFixo = ''; gradeSelecionada = 'N3';
+  config: any = { 
+    emailRh: 'rh.bradesco@bradesco.com.br', 
+    emailCoordenador: 'fabio.nardoni@bradesco.com.br',
+    assuntoRh: '[NOVA SQUAD] - Bradesco N3',
+    corpoRh: 'Olá RH, uma nova demanda foi aberta.',
+    assuntoCoordenador: '[NOVO CANDIDATO] - Pronto para Avaliação',
+    corpoCoordenador: 'Fábio, um novo dossiê foi anexado.'
+  };
   novoCandidato: any = { nome: '', linkedin: '', demandaId: null, descricaoRh: '', curriculoUrl: '' };
   apiUrl = 'http://localhost:3000';
 
   constructor(private http: HttpClient, private cdr: ChangeDetectorRef) {}
-  ngOnInit() { this.carregarDados(); }
+  
+  ngOnInit() { 
+    this.carregarDados(); 
+    // Tenta carregar as configs do banco
+    this.http.get(`${this.apiUrl}/configuracoes`).subscribe(res => {
+      if(res) this.config = res;
+    });
+  }
 
   carregarDados() {
     this.http.get<any[]>(`${this.apiUrl}/demandas`).subscribe(res => {
       this.demandas = res.sort((a, b) => a.squad.localeCompare(b.squad));
+      this.cdr.detectChanges(); 
     });
     this.http.get<any[]>(`${this.apiUrl}/candidatos`).subscribe(res => {
       this.candidatos = res.map(c => ({ 
         ...c, 
         status: c.status.replace('_COORDENADOR', ''),
-        // Mapeia a justificativa se ela vier do backend
         justificativaCoordenador: c.justificativaCoordenador 
-      })).reverse(); // Mostra os mais recentes primeiro
+      })).reverse();
       this.cdr.detectChanges();
+    });
+  }
+
+  salvarConfiguracoes() {
+    this.http.post(`${this.apiUrl}/configuracoes`, this.config).subscribe(() => {
+      alert('Configurações salvas! E-mails de destino atualizados.');
+      this.abaAtual = 'home';
     });
   }
 
@@ -154,13 +225,16 @@ export class AppComponent implements OnInit {
 
   adicionarRecurso() {
     if(!this.nomeSquadFixo) return alert('Dê um nome!');
-    this.http.post(`${this.apiUrl}/demandas`, { squad: `${this.nomeSquadFixo} - ${this.gradeSelecionada}`, iniciativa: this.nomeSquadFixo }).subscribe(() => this.carregarDados());
+    this.http.post(`${this.apiUrl}/demandas`, { squad: `${this.nomeSquadFixo} - ${this.gradeSelecionada}`, iniciativa: this.nomeSquadFixo }).subscribe(() => {
+      this.nomeSquadFixo = ''; 
+      this.carregarDados();
+    });
   }
 
   enviarCandidato() {
     this.http.post(`${this.apiUrl}/candidatos`, this.novoCandidato).subscribe({
       next: () => { 
-        alert('Dossiê enviado para a Coordenação!'); 
+        alert('Dossiê enviado! Notificação disparada para o seu e-mail.'); 
         this.novoCandidato = { nome: '', linkedin: '', demandaId: null, descricaoRh: '', curriculoUrl: '' }; 
         this.carregarDados(); 
       },
@@ -170,11 +244,11 @@ export class AppComponent implements OnInit {
 
   obterDemandasEmAberto() { return this.demandas.filter(d => !this.candidatos.some(c => c.demandaId === d.id && c.status === 'APROVADO')); }
   filtrarPendentesCoordenador() { return this.candidatos.filter(c => c.status === 'TRIAGEM'); }
-  notificarRH() { this.http.post(`${this.apiUrl}/demandas/notificar`, {}).subscribe(() => alert('RH Notificado!')); }
+  notificarRH() { this.http.post(`${this.apiUrl}/demandas/notificar`, {}).subscribe(() => alert('RH Notificado por E-mail!')); }
   removerDemanda(id: number) { this.http.delete(`${this.apiUrl}/demandas/${id}`).subscribe(() => this.carregarDados()); }
   
   decidir(c: any, acao: string) {
-    const just = (acao === 'APROVAR' && !c.tempJustificativa) ? 'Grade OK' : c.tempJustificativa;
+    const just = (acao === 'APROVAR' && !c.tempJustificativa) ? 'Perfil Técnico Aprovado' : c.tempJustificativa;
     this.http.patch(`${this.apiUrl}/candidatos/${c.id}/decidir/${acao}`, { grade: 'N/A', justificativa: just }).subscribe(() => this.carregarDados());
   }
 }
